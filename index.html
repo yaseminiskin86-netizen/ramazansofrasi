@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Ramazan İftar Sofrası</title>
+
+<style>
+*{
+  box-sizing:border-box;
+  -webkit-tap-highlight-color:transparent;
+}
+
+body{
+  margin:0;
+  font-family:'Trebuchet MS',sans-serif;
+  background:#000;
+  color:#fff;
+  overflow:hidden;
+}
+
+/* ========== GİRİŞ SAHNESİ ========== */
+#intro{
+  position:fixed;
+  inset:0;
+  background:radial-gradient(circle at center,#2b1055,#000);
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  z-index:1000;
+  animation:fadeIn 1.5s ease;
+}
+
+#moon{
+  font-size:64px;
+  animation:float 3s ease-in-out infinite;
+}
+
+#introTitle{
+  margin-top:14px;
+  font-size:26px;
+  color:gold;
+  text-shadow:0 0 18px gold;
+}
+
+#introSub{
+  margin-top:6px;
+  font-size:14px;
+  opacity:.85;
+}
+
+#startBtn{
+  margin-top:30px;
+  padding:14px 26px;
+  border:none;
+  border-radius:30px;
+  background:linear-gradient(#ffd700,#ffb700);
+  font-size:16px;
+  font-weight:bold;
+  cursor:pointer;
+  animation:pulse 1.6s infinite;
+}
+
+/* Perde açılma efekti */
+#curtain{
+  position:fixed;
+  inset:0;
+  background:#000;
+  transform:scaleY(0);
+  transform-origin:top;
+  z-index:999;
+}
+
+@keyframes fadeIn{
+  from{opacity:0;}
+  to{opacity:1;}
+}
+
+@keyframes float{
+  0%{transform:translateY(0);}
+  50%{transform:translateY(-12px);}
+  100%{transform:translateY(0);}
+}
+
+@keyframes pulse{
+  0%{transform:scale(1);}
+  50%{transform:scale(1.08);}
+  100%{transform:scale(1);}
+}
+
+/* ========== OYUN ALANI ========== */
+#game{
+  display:none;
+  text-align:center;
+  background:radial-gradient(circle at top,#1c2b4a,#0a1327);
+  min-height:100vh;
+}
+
+/* BAŞLIK */
+h1{
+  font-size:22px;
+  margin:16px 0 6px;
+}
+
+p{
+  font-size:14px;
+  margin:0 0 10px;
+}
+
+/* SOFRA */
+#scene{
+  padding:10px;
+}
+
+#table{
+  width:100%;
+  max-width:420px;
+  height:180px;
+  margin:12px auto;
+  background:linear-gradient(#8b5a2b,#6b3e1e);
+  border-radius:0 0 120px 120px;
+  position:relative;
+  box-shadow:0 8px 25px rgba(0,0,0,.5);
+}
+
+.food{
+  position:absolute;
+  font-size:32px;
+  animation:pop .4s ease;
+}
+
+@keyframes pop{
+  from{transform:scale(0);}
+  to{transform:scale(1);}
+}
+
+/* SORU */
+#questionBox{
+  margin:14px auto;
+  background:rgba(255,255,255,0.12);
+  padding:16px;
+  border-radius:16px;
+  width:100%;
+  max-width:420px;
+}
+
+#questionBox h3{
+  font-size:16px;
+  margin-bottom:12px;
+}
+
+button{
+  width:100%;
+  max-width:360px;
+  margin:6px auto;
+  padding:14px;
+  border:none;
+  border-radius:14px;
+  background:linear-gradient(#ffd700,#ffb700);
+  font-size:15px;
+  font-weight:bold;
+  cursor:pointer;
+}
+
+/* FINAL */
+#final{
+  position:fixed;
+  inset:0;
+  display:none;
+  align-items:center;
+  justify-content:center;
+  flex-direction:column;
+  background:radial-gradient(circle,#2b1055,#000);
+  padding:20px;
+}
+
+.finalText{
+  font-size:26px;
+  color:gold;
+  text-shadow:0 0 15px gold;
+}
+</style>
+</head>
+
+<body>
+
+<!-- GİRİŞ -->
+<div id="intro">
+  <div id="moon">🌙</div>
+  <div id="introTitle">Ramazan Yolculuğu</div>
+  <div id="introSub">İftar sofrasını birlikte hazırlayalım</div>
+  <button id="startBtn" onclick="startGame()">Başla ✨</button>
+</div>
+
+<div id="curtain"></div>
+
+<!-- OYUN -->
+<div id="game">
+  <h1>🌙 Ramazan İftar Sofrası</h1>
+  <p>Her doğru cevap sofraya bir bereket ekler 🍽️</p>
+
+  <div id="scene">
+    <div id="table"></div>
+    <div id="questionBox"></div>
+  </div>
+</div>
+
+<!-- FINAL -->
+<div id="final">
+  <div class="finalText">RAMAZAN AİLEYLE GÜZELDİR</div>
+  <p>Bu iftar sofrasını sen hazırladın 🌙</p>
+</div>
+
+<script>
+/* === GİRİŞTEN OYUNA GEÇİŞ === */
+function startGame(){
+  const curtain=document.getElementById("curtain");
+  curtain.style.transition="transform 0.8s ease";
+  curtain.style.transform="scaleY(1)";
+  setTimeout(()=>{
+    document.getElementById("intro").style.display="none";
+    document.getElementById("game").style.display="block";
+    curtain.style.transform="scaleY(0)";
+  },800);
+}
+
+/* === OYUN === */
+let step=0;
+
+const foods=["🥖","🍲","🍚","🥗","🍗","🫓","🍮"];
+
+const questions=[
+  {q:"Akşam ezanı yaklaşıyor. Ne yaparsın?",a:"Sofraya yardım ederim",b:"Oyun oynarım"},
+  {q:"Dua zamanı geldi.",a:"Ellerimi açarım",b:"Acele ederim"},
+  {q:"Komşunun yemeği yok.",a:"Paylaşırım",b:"Görmezden gelirim"},
+  {q:"Kardeşin seni kızdırdı.",a:"Sabrederim",b:"Bağırırım"},
+  {q:"Bugün güzel bir gün.",a:"Şükrederim",b:"Umursamam"},
+  {q:"Biri senden özür diledi.",a:"Affederim",b:"Küs kalırım"},
+  {q:"Ramazan bitti!",a:"Bayramı kutlarız 🎉",b:""}
+];
+
+loadQuestion();
+
+function loadQuestion(){
+  if(step>=questions.length){
+    finish();
+    return;
+  }
+  document.getElementById("questionBox").innerHTML=`
+    <h3>${questions[step].q}</h3>
+    <button onclick="correct()">${questions[step].a}</button>
+    ${questions[step].b ? `<button onclick="wrong()">${questions[step].b}</button>` : ""}
+  `;
+}
+
+function correct(){
+  addFood();
+  step++;
+  loadQuestion();
+}
+
+function wrong(){
+  alert("Bir daha düşün 🌱");
+}
+
+function addFood(){
+  const food=document.createElement("div");
+  food.className="food";
+  food.innerText=foods[step];
+  food.style.left=(10+Math.random()*70)+"%";
+  food.style.top=(40+Math.random()*40)+"%";
+  document.getElementById("table").appendChild(food);
+}
+
+function finish(){
+  document.getElementById("final").style.display="flex";
+}
+</script>
+
+</body>
+</html>
